@@ -56,6 +56,7 @@ import com.hsj.bangida.ui.theme.BanGiDaTheme
 import com.hsj.bangida.ui.theme.Palette
 import com.hsj.bangida.ui.walkthrough.WalkThroughDialog
 import kotlinx.coroutines.launch
+import com.hsj.bangida.ui.adaptive.ReadableWidth
 
 private const val CONTACT_EMAIL = "glasses.str.man@gmail.com"
 
@@ -118,7 +119,7 @@ fun SettingScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    ReadableWidth {
         LazyColumn(Modifier.fillMaxSize()) {
             item {
                 Row(

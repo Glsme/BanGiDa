@@ -68,6 +68,11 @@ import com.hsj.bangida.ui.theme.Palette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ColumnScope
+import com.hsj.bangida.ui.adaptive.FoldAwareTwoPane
+import com.hsj.bangida.ui.adaptive.PaneAxis
+import com.hsj.bangida.ui.adaptive.WindowWidth
 
 class WriteStoryViewModel(private val container: AppContainer) : ViewModel() {
     var image by mutableStateOf<Bitmap?>(null)
@@ -129,16 +134,8 @@ fun WriteStoryScreen(onClose: () -> Unit, onShared: () -> Unit) {
             )
         },
     ) { padding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        // 사진 영역
+        val photoPart: @Composable ColumnScope.() -> Unit = {
             val imageModifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(12.dp))
@@ -160,6 +157,9 @@ fun WriteStoryScreen(onClose: () -> Unit, onShared: () -> Unit) {
                 Text("앨범에서 선택", fontSize = 12.sp)
             }
 
+        }
+        // 글·공유 영역
+        val textPart: @Composable ColumnScope.() -> Unit = {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -181,7 +181,8 @@ fun WriteStoryScreen(onClose: () -> Unit, onShared: () -> Unit) {
                 "${viewModel.text.length}/${StoryPolicy.MAX_TEXT_LENGTH}",
                 fontSize = 12.sp,
                 color = colors.tint.copy(alpha = 0.5f),
-                modifier = Modifier.align(Alignment.End),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
             )
             Button(
                 onClick = viewModel::share,
@@ -202,6 +203,36 @@ fun WriteStoryScreen(onClose: () -> Unit, onShared: () -> Unit) {
                     CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                 } else {
                     Text("공유하기", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        val column: @Composable (Modifier, @Composable ColumnScope.() -> Unit) -> Unit = { modifier, part ->
+            Column(
+                modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                content = part,
+            )
+        }
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .imePadding(),
+        ) {
+            if (maxWidth >= WindowWidth.MEDIUM) {
+                // 펼친 화면: 왼쪽 사진 / 오른쪽 글 (세로 힌지가 있으면 힌지를 경계로)
+                FoldAwareTwoPane(
+                    axis = PaneAxis.SIDE_BY_SIDE,
+                    first = { column(Modifier.fillMaxSize()) { photoPart() } },
+                    second = { column(Modifier.fillMaxSize()) { textPart() } },
+                )
+            } else {
+                column(Modifier.fillMaxSize()) {
+                    photoPart()
+                    textPart()
                 }
             }
         }

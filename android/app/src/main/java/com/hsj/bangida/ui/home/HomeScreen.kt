@@ -1,6 +1,18 @@
 package com.hsj.bangida.ui.home
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import com.hsj.bangida.ui.adaptive.FoldAwareTwoPane
+import com.hsj.bangida.ui.adaptive.LocalFoldInfo
+import com.hsj.bangida.ui.adaptive.PaneAxis
+import com.hsj.bangida.ui.adaptive.WindowWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -56,34 +68,43 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) { viewModel.logAppOpen() }
 
-    Box(Modifier.fillMaxSize()) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 96.dp),
-        ) {
-            item(key = "calendar") {
-                HomeCalendar(
-                    selected = selected,
-                    today = today,
-                    eventDays = eventDays,
-                    onSelect = viewModel::select,
-                    onTodayTap = { viewModel.select(LocalDate.now()) },
-                    onPickDate = { showDatePicker = true },
+    val calendar: @Composable (collapsible: Boolean) -> Unit = { collapsible ->
+        HomeCalendar(
+            selected = selected,
+            today = today,
+            eventDays = eventDays,
+            onSelect = viewModel::select,
+            onTodayTap = { viewModel.select(LocalDate.now()) },
+            onPickDate = { showDatePicker = true },
+            collapsible = collapsible,
+        )
+    }
+    // showEmpty: 2분할 화면에서 오른쪽이 텅 비어 보이지 않도록 안내 문구를 띄운다.
+    val entryItems: LazyListScope.(showEmpty: Boolean) -> Unit = { showEmpty ->
+        if (showEmpty && sections.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    "이 날의 기록이 없어요.",
+                    fontSize = 14.sp,
+                    color = BanGiDaTheme.colors.memoDarkGray,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
                 )
             }
-            sections.forEach { (category, entries) ->
-                item(key = "section-${category.name}") {
-                    DiarySection(
-                        category = category,
-                        entries = entries,
-                        imageFile = viewModel::imageFile,
-                        onClick = onOpen,
-                        onDelete = { viewModel.delete(it) },
-                    )
-                }
+        }
+        sections.forEach { (category, entries) ->
+            item(key = "section-${category.name}") {
+                DiarySection(
+                    category = category,
+                    entries = entries,
+                    imageFile = viewModel::imageFile,
+                    onClick = onOpen,
+                    onDelete = { viewModel.delete(it) },
+                )
             }
         }
-
+    }
+    val fab: @Composable BoxScope.() -> Unit = {
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
@@ -109,6 +130,39 @@ fun HomeScreen(
                         },
                     )
                 }
+            }
+        }
+    }
+    val entryList: @Composable () -> Unit = {
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp)) { entryItems(true) }
+            fab()
+        }
+    }
+
+    val fold = LocalFoldInfo.current
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        when {
+            // 펼친 폴드·태블릿: 왼쪽 캘린더 / 오른쪽 기록 목록 (세로 힌지가 있으면 힌지를 경계로)
+            maxWidth >= WindowWidth.MEDIUM && fold?.isTabletop != true -> FoldAwareTwoPane(
+                axis = PaneAxis.SIDE_BY_SIDE,
+                defaultFraction = 0.5f,
+                first = { Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { calendar(false) } },
+                second = entryList,
+            )
+            // 테이블탑 자세: 위 화면에 캘린더, 아래 화면에 기록 목록
+            fold?.isTabletop == true -> FoldAwareTwoPane(
+                axis = PaneAxis.STACKED,
+                defaultFraction = 0.5f,
+                first = { Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { calendar(false) } },
+                second = entryList,
+            )
+            else -> Box(Modifier.fillMaxSize()) {
+                LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+                    item(key = "calendar") { calendar(true) }
+                    entryItems(false)
+                }
+                fab()
             }
         }
     }

@@ -5,6 +5,24 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.ui.unit.dp
+import com.hsj.bangida.ui.adaptive.LocalFoldInfo
+import com.hsj.bangida.ui.adaptive.WindowWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -16,7 +34,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -182,48 +199,104 @@ private fun MainTabs(
     onDataChanged: () -> Unit,
 ) {
     val colors = BanGiDaTheme.colors
-    Scaffold(
-        containerColor = colors.background,
-        bottomBar = {
-            NavigationBar(containerColor = colors.tabBar) {
-                MainTab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == selectedTab,
-                        onClick = { onSelectTab(tab) },
-                        icon = { Icon(tab.icon, contentDescription = null) },
-                        label = { Text(tab.title) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = Color.Red,
-                            selectedTextColor = Color.Red,
-                            indicatorColor = Color.Transparent,
-                            unselectedIconColor = colors.tint.copy(alpha = 0.6f),
-                            unselectedTextColor = colors.tint.copy(alpha = 0.6f),
-                        ),
-                    )
-                }
-            }
-        },
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
-            when (selectedTab) {
-                MainTab.HOME -> HomeScreen(
-                    onWrite = { category, date ->
-                        navController.navigate(
-                            if (category == Category.ALARM) Routes.alarm()
-                            else Routes.write(category, dateMillis = CalendarMath.toMillis(date)),
-                        )
-                    },
-                    onOpen = onOpenEntry,
-                )
-                MainTab.SEARCH -> SearchScreen(onOpen = onOpenEntry)
-                MainTab.STORY -> StoryScreen(storyViewModel, onWriteStory = { navController.navigate(Routes.WRITE_STORY) })
-                MainTab.SETTING -> SettingScreen(
-                    onOpenBlockedUsers = { navController.navigate(Routes.BLOCKED) },
-                    onOpenLicenses = { navController.navigate(Routes.LICENSES) },
-                    onDataReset = onDataChanged,
-                    onDataRestored = onDataChanged,
-                )
+    val fold = LocalFoldInfo.current
+    BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
+        // 펼친 폴드·태블릿에서는 왼쪽 레일, 폰·커버 화면·테이블탑 자세에서는 하단 탭.
+        val useRail = maxWidth >= WindowWidth.MEDIUM && fold?.isTabletop != true
+        val content: @Composable (Modifier) -> Unit = { modifier ->
+            Box(modifier) {
+                MainTabContent(selectedTab, navController, storyViewModel, onOpenEntry, onDataChanged)
             }
         }
+        if (useRail) {
+            Row(Modifier.fillMaxSize()) {
+                NavigationRail(
+                    containerColor = colors.tabBar,
+                    modifier = Modifier.fillMaxHeight(),
+                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
+                ) {
+                    Spacer(Modifier.weight(1f))
+                    MainTab.entries.forEach { tab ->
+                        NavigationRailItem(
+                            selected = tab == selectedTab,
+                            onClick = { onSelectTab(tab) },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(tab.title) },
+                            colors = NavigationRailItemDefaults.colors(
+                                selectedIconColor = Color.Red,
+                                selectedTextColor = Color.Red,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = colors.tint.copy(alpha = 0.6f),
+                                unselectedTextColor = colors.tint.copy(alpha = 0.6f),
+                            ),
+                            modifier = Modifier.padding(vertical = 4.dp),
+                        )
+                    }
+                    Spacer(Modifier.weight(1f))
+                }
+                content(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End + WindowInsetsSides.Bottom)),
+                )
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                // 하단 인셋은 NavigationBar가 처리한다.
+                content(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+                )
+                NavigationBar(containerColor = colors.tabBar) {
+                    MainTab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = tab == selectedTab,
+                            onClick = { onSelectTab(tab) },
+                            icon = { Icon(tab.icon, contentDescription = null) },
+                            label = { Text(tab.title) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Color.Red,
+                                selectedTextColor = Color.Red,
+                                indicatorColor = Color.Transparent,
+                                unselectedIconColor = colors.tint.copy(alpha = 0.6f),
+                                unselectedTextColor = colors.tint.copy(alpha = 0.6f),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MainTabContent(
+    selectedTab: MainTab,
+    navController: NavHostController,
+    storyViewModel: StoryViewModel,
+    onOpenEntry: (DiaryEntry) -> Unit,
+    onDataChanged: () -> Unit,
+) {
+    when (selectedTab) {
+        MainTab.HOME -> HomeScreen(
+            onWrite = { category, date ->
+                navController.navigate(
+                    if (category == Category.ALARM) Routes.alarm()
+                    else Routes.write(category, dateMillis = CalendarMath.toMillis(date)),
+                )
+            },
+            onOpen = onOpenEntry,
+        )
+        MainTab.SEARCH -> SearchScreen(onOpen = onOpenEntry)
+        MainTab.STORY -> StoryScreen(storyViewModel, onWriteStory = { navController.navigate(Routes.WRITE_STORY) })
+        MainTab.SETTING -> SettingScreen(
+            onOpenBlockedUsers = { navController.navigate(Routes.BLOCKED) },
+            onOpenLicenses = { navController.navigate(Routes.LICENSES) },
+            onDataReset = onDataChanged,
+            onDataRestored = onDataChanged,
+        )
     }
 }

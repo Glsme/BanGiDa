@@ -11,7 +11,7 @@ iOS 앱(`../BanGiDa`)과 같은 기능을 가진 네이티브 안드로이드 �
 | 구조 | Clean Architecture (domain / data / ui), MVVM, 수동 DI(`AppContainer`) |
 | 로컬 저장 | Room (iOS Realm `Diary`와 같은 필드), 앱 내부 저장소 이미지 |
 | 서버 | Firebase Auth(익명), Firestore, Storage, FCM, Analytics, Crashlytics, Remote Config |
-| 기타 | Coil, AlarmManager, Photo Picker |
+| 기타 | Coil, AlarmManager, Photo Picker, Jetpack WindowManager(폴더블) |
 
 `minSdk 26` / `targetSdk 35`
 
@@ -46,6 +46,20 @@ cd android
 | 계절별 앱 아이콘 (Remote Config `app_icon_name`) | `activity-alias` 전환 (`LauncherDefault/Winter/Autumn`) |
 | 댓글 푸시 (Cloud Function `onStoryCommentCreated`) | `BanGiDaMessagingService` – 알림을 누르면 스토리 탭으로 이동 |
 
+## 폴더블 · 태블릿 대응
+
+| 상태 | 화면 구성 |
+| --- | --- |
+| 폰 / 폴드 커버 화면 (너비 600dp 미만) | 기존과 같음 (하단 탭) |
+| 펼친 폴드 · 태블릿 | 왼쪽 **내비게이션 레일**, 홈은 **캘린더 \| 기록 목록**, 기록 작성·스토리 작성은 **사진 \| 글** 2분할, 스토리는 2~3열 |
+| 책 자세 (세로로 반쯤 접음) | 2분할 경계를 **힌지 위치에 맞춰** 내용이 접히는 부분에 걸치지 않음. 스토리 2열 경계도 힌지에 맞춤 |
+| 테이블탑 자세 (가로로 반쯤 접어 세움) | 위 화면에 캘린더, 아래 화면에 기록 목록과 하단 탭 |
+| 검색 · 설정 · 차단 목록 등 | 넓은 화면에서 읽기 좋은 너비(최대 720dp)로 가운데 정렬 |
+
+- 접기/펼치기, 화면 분할로 창 크기가 바뀌어도 Activity를 다시 만들지 않아(`configChanges`) 작성 중인 글, 사진 크롭, 열린 창이 그대로 유지됩니다.
+- 힌지 정보는 `ui/adaptive/FoldLayout.kt`(`LocalFoldInfo`, `FoldAwareTwoPane`)에서 다룹니다.
+- `FoldableLayoutTest`가 WindowManager 테스트 라이브러리로 펼침·책·테이블탑 자세를 흉내 내어 레이아웃을 검증합니다.
+
 ## 백업 호환
 
 백업 파일(`BangiDa_yyMMdd_HHmmss.zip`)은 iOS와 같은 형식입니다(`encodedData.json` + `images/`).
@@ -64,7 +78,7 @@ cd android
 app/src/main/java/com/hsj/bangida/
 ├── domain/        # 모델, 정책, Repository 인터페이스, UseCase (안드로이드 의존 없음)
 ├── data/          # Room, 백업(zip), 알람, Firebase 구현
-├── ui/            # Compose 화면 (home, write, alarm, search, story, setting, walkthrough)
+├── ui/            # Compose 화면 (home, write, alarm, search, story, setting, walkthrough, adaptive)
 ├── AppContainer.kt
 ├── BanGiDaApplication.kt
 └── MainActivity.kt

@@ -12,15 +12,22 @@
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:resizeableActivity="true"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.BanGiDa">
 
+        <!--
+            폴드를 접고 펼치거나 화면 분할로 창 크기가 바뀌어도 Activity를 다시 만들지 않는다.
+            Compose가 새 크기로 다시 그리므로 작성 중인 내용·사진 크롭·열린 다이얼로그가 그대로 유지된다.
+        -->
         <!-- 런처 진입점은 아래 activity-alias들이 담당한다(계절별 아이콘 전환). -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|density|keyboardHidden"
             android:launchMode="singleTop"
+            android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize" />
 
         <activity-alias

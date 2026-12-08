@@ -18,6 +18,12 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.hsj.bangida.ui.theme.BanGiDaTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import com.hsj.bangida.ui.adaptive.WindowWidth
 
 /** 작성 화면 공통 틀: 뒤로가기 + 저장 버튼. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -27,6 +33,8 @@ fun EditorScaffold(
     onSave: () -> Unit,
     saveEnabled: Boolean = true,
     title: String = "",
+    /** true면 넓은 화면에서 본문을 읽기 좋은 너비로 가운데 정렬한다. 2분할을 직접 그리는 화면은 false. */
+    readableWidth: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = BanGiDaTheme.colors
@@ -49,12 +57,20 @@ fun EditorScaffold(
             )
         },
     ) { padding ->
-        Column(
+        Box(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .imePadding(),
-            content = content,
-        )
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(
+                Modifier
+                    .fillMaxHeight()
+                    .then(if (readableWidth) Modifier.widthIn(max = WindowWidth.READABLE) else Modifier)
+                    .fillMaxWidth(),
+                content = content,
+            )
+        }
     }
 }

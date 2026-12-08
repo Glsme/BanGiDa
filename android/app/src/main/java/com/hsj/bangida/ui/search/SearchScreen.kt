@@ -46,6 +46,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import com.hsj.bangida.ui.adaptive.ReadableWidth
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SearchViewModel(private val container: AppContainer) : ViewModel() {
@@ -74,47 +75,49 @@ fun SearchScreen(onOpen: (DiaryEntry) -> Unit) {
     val selected by viewModel.category.collectAsStateWithLifecycle()
     val entries by viewModel.entries.collectAsStateWithLifecycle()
 
-    Column(Modifier.fillMaxSize()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Category.entries.forEach { category ->
-                val isSelected = category == selected
-                Box(
-                    Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(if (isSelected) category.color else Palette.LightGray)
-                        .selectable(selected = isSelected, role = Role.Tab) { viewModel.select(category) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(category.icon, contentDescription = category.title, tint = Color.White)
+    ReadableWidth {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Category.entries.forEach { category ->
+                    val isSelected = category == selected
+                    Box(
+                        Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(if (isSelected) category.color else Palette.LightGray)
+                            .selectable(selected = isSelected, role = Role.Tab) { viewModel.select(category) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(category.icon, contentDescription = category.title, tint = Color.White)
+                    }
                 }
             }
-        }
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item {
-                DiarySection(
-                    category = selected,
-                    entries = entries,
-                    imageFile = viewModel::imageFile,
-                    onClick = onOpen,
-                    onDelete = { viewModel.delete(it) },
-                    dateText = { DateFormats.day(it.date) },
-                )
-            }
-            if (entries.isEmpty()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
                 item {
-                    Text(
-                        "아직 ${selected.title} 기록이 없어요.",
-                        fontSize = 14.sp,
-                        color = BanGiDaTheme.colors.memoDarkGray,
-                        modifier = Modifier.padding(24.dp),
+                    DiarySection(
+                        category = selected,
+                        entries = entries,
+                        imageFile = viewModel::imageFile,
+                        onClick = onOpen,
+                        onDelete = { viewModel.delete(it) },
+                        dateText = { DateFormats.day(it.date) },
                     )
+                }
+                if (entries.isEmpty()) {
+                    item {
+                        Text(
+                            "아직 ${selected.title} 기록이 없어요.",
+                            fontSize = 14.sp,
+                            color = BanGiDaTheme.colors.memoDarkGray,
+                            modifier = Modifier.padding(24.dp),
+                        )
+                    }
                 }
             }
         }

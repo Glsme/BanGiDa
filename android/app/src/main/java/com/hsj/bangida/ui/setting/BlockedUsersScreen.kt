@@ -44,6 +44,7 @@ import com.hsj.bangida.ui.common.appViewModel
 import com.hsj.bangida.ui.theme.BanGiDaTheme
 import com.hsj.bangida.ui.theme.Palette
 import kotlinx.coroutines.launch
+import com.hsj.bangida.ui.adaptive.ReadableWidth
 
 class BlockedUsersViewModel(private val container: AppContainer) : ViewModel() {
     val users = mutableStateListOf<BlockedUser>()
@@ -96,7 +97,7 @@ fun BlockedUsersScreen(onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        ReadableWidth(Modifier.padding(padding)) {
             when {
                 viewModel.isLoading && viewModel.users.isEmpty() ->
                     CircularProgressIndicator(Modifier.align(Alignment.Center), color = Palette.GreenBlue)

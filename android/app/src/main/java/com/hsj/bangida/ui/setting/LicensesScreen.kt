@@ -26,12 +26,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hsj.bangida.ui.theme.BanGiDaTheme
+import com.hsj.bangida.ui.adaptive.ReadableWidth
 
 private data class Library(val name: String, val license: String, val url: String)
 
 private val libraries = listOf(
     Library("AndroidX (Core, Activity, Lifecycle, Navigation, Room, ExifInterface)", "Apache License 2.0", "https://developer.android.com/jetpack/androidx"),
     Library("Jetpack Compose / Material 3", "Apache License 2.0", "https://developer.android.com/jetpack/compose"),
+    Library("Jetpack WindowManager", "Apache License 2.0", "https://developer.android.com/jetpack/androidx/releases/window"),
     Library("Kotlin / kotlinx.coroutines", "Apache License 2.0", "https://github.com/Kotlin/kotlinx.coroutines"),
     Library("Firebase Android SDK", "Apache License 2.0", "https://github.com/firebase/firebase-android-sdk"),
     Library("Coil", "Apache License 2.0", "https://github.com/coil-kt/coil"),
@@ -54,18 +56,20 @@ fun LicensesScreen(onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding)) {
-            items(libraries) { library ->
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(library.url))) }
-                        .padding(16.dp),
-                ) {
-                    Text(library.name, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.tint)
-                    Text(library.license, fontSize = 13.sp, color = colors.memoDarkGray)
+        ReadableWidth(Modifier.padding(padding)) {
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(libraries) { library ->
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(library.url))) }
+                            .padding(16.dp),
+                    ) {
+                        Text(library.name, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = colors.tint)
+                        Text(library.license, fontSize = 13.sp, color = colors.memoDarkGray)
+                    }
+                    HorizontalDivider()
                 }
-                HorizontalDivider()
             }
         }
     }

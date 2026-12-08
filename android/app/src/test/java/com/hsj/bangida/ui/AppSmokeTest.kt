@@ -1,8 +1,5 @@
 package com.hsj.bangida.ui
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.view.View
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -20,7 +17,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /**
  * 에뮬레이터 없이 JVM(Robolectric)에서 실제 MainActivity를 띄워 주요 흐름이 죽지 않고 동작하는지 확인한다.
@@ -34,30 +30,7 @@ import java.io.File
 class AppSmokeTest {
     @get:Rule val rule = createAndroidComposeRule<MainActivity>()
 
-    /**
-     * 화면에 떠 있는 모든 윈도우(Activity + 다이얼로그)를 한 장으로 그린다.
-     * 다이얼로그는 반투명 딤 위에 가운데 정렬로 그린다(스모크 확인용 근사치).
-     */
-    private fun capture(name: String) {
-        rule.waitForIdle()
-        val dir = File("build/smoke-screenshots").apply { mkdirs() }
-        val global = Class.forName("android.view.WindowManagerGlobal")
-        val instance = global.getMethod("getInstance").invoke(null)
-        @Suppress("UNCHECKED_CAST")
-        val views = (global.getMethod("getWindowViews").invoke(instance) as List<View>).filter { it.isShown }
-        val base = rule.activity.window.decorView
-        val bitmap = Bitmap.createBitmap(base.width, base.height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        base.draw(canvas)
-        views.filter { it !== base && it.width > 0 && it.height > 0 }.forEach { view ->
-            canvas.drawColor(0x66000000)
-            canvas.save()
-            canvas.translate((base.width - view.width) / 2f, (base.height - view.height) / 2f)
-            view.draw(canvas)
-            canvas.restore()
-        }
-        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
+    private fun capture(name: String) = rule.captureScreen(name)
 
     @Test
     fun walkthroughWriteMemoAndVisitTabs() {

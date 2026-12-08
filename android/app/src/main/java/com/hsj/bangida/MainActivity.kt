@@ -5,10 +5,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import com.hsj.bangida.ui.BanGiDaApp
+import com.hsj.bangida.ui.adaptive.LocalFoldInfo
+import com.hsj.bangida.ui.adaptive.rememberFoldInfo
 import com.hsj.bangida.ui.theme.BanGiDaTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,7 +22,11 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) handleNotification(intent)
         setContent {
-            BanGiDaTheme { BanGiDaApp(storyOpenRequest = storyOpenRequest) }
+            // 폴드 상태(힌지 위치·자세)를 화면 전체에 내려준다.
+            val foldInfo by rememberFoldInfo(this)
+            CompositionLocalProvider(LocalFoldInfo provides foldInfo) {
+                BanGiDaTheme { BanGiDaApp(storyOpenRequest = storyOpenRequest) }
+            }
         }
     }
 

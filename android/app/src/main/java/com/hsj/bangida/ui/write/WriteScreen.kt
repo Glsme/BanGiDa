@@ -53,6 +53,10 @@ import com.hsj.bangida.ui.common.rememberCroppedImagePicker
 import com.hsj.bangida.ui.home.CalendarMath
 import com.hsj.bangida.ui.theme.BanGiDaTheme
 import com.hsj.bangida.ui.theme.Palette
+import androidx.compose.foundation.layout.BoxWithConstraints
+import com.hsj.bangida.ui.adaptive.FoldAwareTwoPane
+import com.hsj.bangida.ui.adaptive.PaneAxis
+import com.hsj.bangida.ui.adaptive.WindowWidth
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,10 +70,10 @@ fun WriteScreen(category: Category, editingId: String?, initialDate: Long, onDon
 
     LaunchedEffect(viewModel.isSaved) { if (viewModel.isSaved) onDone() }
 
-    EditorScaffold(onBack = onDone, onSave = viewModel::save, saveEnabled = !viewModel.isSaving) {
+    // 사진·날짜 영역
+    val details: @Composable (Modifier) -> Unit = { modifier ->
         Column(
-            Modifier
-                .weight(1f)
+            modifier
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -112,16 +116,34 @@ fun WriteScreen(category: Category, editingId: String?, initialDate: Long, onDon
             HorizontalDivider(color = Palette.UltraLightGray)
             Spacer(Modifier.height(20.dp))
         }
+    }
+    val memo: @Composable (Modifier) -> Unit = { modifier ->
         MemoField(
             value = viewModel.content,
             onValueChange = { viewModel.content = it },
             placeholder = viewModel.category.placeholder,
             category = viewModel.category,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-                .padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
+            modifier = modifier.padding(start = 20.dp, end = 20.dp, bottom = 10.dp),
         )
+    }
+
+    EditorScaffold(onBack = onDone, onSave = viewModel::save, saveEnabled = !viewModel.isSaving, readableWidth = false) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            if (maxWidth >= WindowWidth.MEDIUM) {
+                // 펼친 화면: 왼쪽 사진·날짜 / 오른쪽 메모 (세로 힌지가 있으면 힌지를 경계로)
+                FoldAwareTwoPane(
+                    axis = PaneAxis.SIDE_BY_SIDE,
+                    defaultFraction = 0.45f,
+                    first = { details(Modifier.fillMaxSize()) },
+                    second = { memo(Modifier.fillMaxSize().padding(top = 12.dp)) },
+                )
+            } else {
+                Column(Modifier.fillMaxSize()) {
+                    details(Modifier.weight(1f))
+                    memo(Modifier.fillMaxWidth().height(220.dp))
+                }
+            }
+        }
     }
 
     if (showDatePicker) {

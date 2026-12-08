@@ -68,9 +68,12 @@ fun HomeCalendar(
     onTodayTap: () -> Unit,
     onPickDate: () -> Unit,
     modifier: Modifier = Modifier,
+    /** false면 항상 월 단위로 보여준다(펼친 화면의 왼쪽 영역, 테이블탑 위 화면처럼 공간이 넉넉할 때). */
+    collapsible: Boolean = true,
 ) {
     val colors = BanGiDaTheme.colors
-    var scope by rememberSaveable { mutableStateOf(CalendarScope.MONTH) }
+    var savedScope by rememberSaveable { mutableStateOf(CalendarScope.MONTH) }
+    val scope = if (collapsible) savedScope else CalendarScope.MONTH
     var dragTotal by remember { mutableFloatStateOf(0f) }
 
     Column(
@@ -78,16 +81,22 @@ fun HomeCalendar(
             .fillMaxWidth()
             .shadow(4.dp, RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp))
             .background(colors.background)
-            .pointerInput(Unit) {
-                detectVerticalDragGestures(
-                    onDragStart = { dragTotal = 0f },
-                    onDragEnd = {
-                        if (dragTotal < -40f) scope = CalendarScope.WEEK
-                        if (dragTotal > 40f) scope = CalendarScope.MONTH
-                    },
-                    onVerticalDrag = { _, amount -> dragTotal += amount },
-                )
-            }
+            .then(
+                if (collapsible) {
+                    Modifier.pointerInput(Unit) {
+                        detectVerticalDragGestures(
+                            onDragStart = { dragTotal = 0f },
+                            onDragEnd = {
+                                if (dragTotal < -40f) savedScope = CalendarScope.WEEK
+                                if (dragTotal > 40f) savedScope = CalendarScope.MONTH
+                            },
+                            onVerticalDrag = { _, amount -> dragTotal += amount },
+                        )
+                    }
+                } else {
+                    Modifier
+                },
+            )
             .animateContentSize()
             .padding(bottom = 8.dp),
     ) {
@@ -151,11 +160,11 @@ fun HomeCalendar(
             }
         }
         // 손잡이: 눌러서 월/주 전환 (드래그가 어려운 사용자를 위한 대안)
-        Box(
+        if (collapsible) Box(
             Modifier
                 .fillMaxWidth()
                 .clickable {
-                    scope = if (scope == CalendarScope.MONTH) CalendarScope.WEEK else CalendarScope.MONTH
+                    savedScope = if (savedScope == CalendarScope.MONTH) CalendarScope.WEEK else CalendarScope.MONTH
                 }
                 .semantics { contentDescription = if (scope == CalendarScope.MONTH) "주 단위로 보기" else "월 단위로 보기" }
                 .padding(top = 6.dp),

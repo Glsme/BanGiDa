@@ -6,6 +6,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
+import com.hsj.bangida.ui.adaptive.LocalFoldInfo
+import com.hsj.bangida.ui.adaptive.PaneSplit
+import com.hsj.bangida.ui.adaptive.WindowWidth
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,7 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,13 +65,29 @@ fun StoryScreen(viewModel: StoryViewModel, onWriteStory: () -> Unit) {
             onRefresh = { viewModel.refresh() },
             modifier = Modifier.fillMaxSize(),
         ) {
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                val columns = if (maxWidth >= 600.dp) 2 else 1
-                val maxImageHeight = if (columns == 2) maxHeight * 0.6f else maxHeight
+            val fold = LocalFoldInfo.current
+            var gridOrigin by remember { mutableIntStateOf(0) }
+            BoxWithConstraints(Modifier.fillMaxSize().onPlaced { gridOrigin = it.positionInWindow().x.roundToInt() }) {
+                // 화면을 둘로 나누는 세로 힌지(책 자세 등)가 있으면 카드가 힌지에 걸치지 않도록 짝수 열을 쓴다.
+                val splitHinge = fold?.takeIf { it.isVertical && it.isSeparating }?.bounds
+                val columns = when {
+                    maxWidth >= WindowWidth.EXPANDED && splitHinge == null -> 3
+                    maxWidth >= WindowWidth.MEDIUM -> 2
+                    else -> 1
+                }
+                val maxImageHeight = if (columns > 1) maxHeight * 0.6f else maxHeight
+                val density = LocalDensity.current
+                val (hingeStartPad, hingeEndPad) = if (columns == 2 && splitHinge != null) {
+                    val widthPx = with(density) { maxWidth.roundToPx() }
+                    PaneSplit.gridPadding(gridOrigin, widthPx, splitHinge.left.roundToInt(), splitHinge.right.roundToInt())
+                        .let { (start, end) -> with(density) { start.toDp() to end.toDp() } }
+                } else {
+                    0.dp to 0.dp
+                }
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(columns),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 96.dp),
+                    contentPadding = PaddingValues(start = hingeStartPad, end = hingeEndPad, bottom = 96.dp),
                 ) {
                     itemsIndexed(viewModel.stories, key = { _, story -> story.id }) { index, story ->
                         LaunchedEffect(story.id) { viewModel.loadMoreIfNeeded(story.id) }
