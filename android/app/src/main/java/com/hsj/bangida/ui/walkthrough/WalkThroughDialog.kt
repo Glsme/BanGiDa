@@ -37,6 +37,11 @@ import com.hsj.bangida.R
 import com.hsj.bangida.ui.common.MessageDialog
 import com.hsj.bangida.ui.theme.BanGiDaTheme
 import com.hsj.bangida.ui.theme.Palette
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 
 /**
  * 반려동물 이름 등록/변경 화면 (iOS WalkThroughViewController).
@@ -64,8 +69,21 @@ fun WalkThroughDialog(
             usePlatformDefaultWidth = false,
             dismissOnBackPress = dismissible,
             dismissOnClickOutside = dismissible,
+            // 화면 전체를 덮는 창이라 시스템 바 영역까지 배경을 채운다(회색 딤이 비치지 않도록).
+            decorFitsSystemWindows = false,
         ),
     ) {
+        val view = LocalView.current
+        val darkTheme = isSystemInDarkTheme()
+        SideEffect {
+            (view.parent as? DialogWindowProvider)?.window?.let { window ->
+                window.setDimAmount(0f)
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !darkTheme
+                    isAppearanceLightNavigationBars = !darkTheme
+                }
+            }
+        }
         Box(
             Modifier
                 .fillMaxSize()
