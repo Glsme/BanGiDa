@@ -13,7 +13,7 @@ iOS 앱(`../BanGiDa`)과 같은 기능을 가진 네이티브 안드로이드 �
 | 서버 | Firebase Auth(익명), Firestore, Storage, FCM, Analytics, Crashlytics, Remote Config |
 | 기타 | Coil, AlarmManager, Photo Picker, Jetpack WindowManager(폴더블) |
 
-`minSdk 26` / `targetSdk 35`
+`minSdk 26` / `targetSdk 36`
 
 ## 시작하기
 
@@ -32,6 +32,21 @@ cd android
 
 > `google-services.json`이 없어도 앱은 빌드·실행됩니다. 이때 다이어리·알람·백업 같은 로컬 기능은 모두 동작하고,
 > 스토리/댓글/차단/댓글 알림 같은 서버 기능만 "Firebase 설정이 없어 사용할 수 없다"는 안내가 표시됩니다.
+
+## 릴리스 서명 & Play 스토어
+
+1. 업로드 키를 만들고(이미 있으면 생략) `android/keystore.properties`에 적습니다. 이 파일과 키는 git에 올라가지 않습니다.
+   ```properties
+   storeFile=/절대/경로/bangida-upload.jks
+   storePassword=비밀번호
+   keyAlias=upload
+   keyPassword=비밀번호
+   ```
+2. `./gradlew bundleRelease` → `app/build/outputs/bundle/release/app-release.aab`
+3. 스토어 등록정보·데이터 보안 양식·아이콘·그래픽은 [`store/PLAY_STORE.md`](store/PLAY_STORE.md)에 정리되어 있습니다.
+   개인정보처리방침: [`PRIVACY.md`](../PRIVACY.md)
+
+> 업로드 키를 잃어버리면 Play Console에서 키 재설정을 요청해야 하니 안전한 곳에 따로 백업해 두세요.
 
 ## iOS 기능 대응표
 
