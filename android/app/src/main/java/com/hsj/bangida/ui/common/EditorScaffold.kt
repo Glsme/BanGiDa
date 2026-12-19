@@ -18,6 +18,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.hsj.bangida.ui.theme.BanGiDaTheme
+import com.hsj.bangida.ui.theme.Jalnan
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +44,7 @@ fun EditorScaffold(
         containerColor = colors.background,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(title) },
+                title = { Text(title, fontFamily = Jalnan, fontSize = 20.sp, color = colors.tint) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "뒤로", tint = colors.tint)

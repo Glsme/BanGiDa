@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.hsj.bangida.domain.model.AlarmRepeat
 import com.hsj.bangida.domain.model.Category
 import com.hsj.bangida.domain.util.DateFormats
-import com.hsj.bangida.ui.common.CategoryHeader
 import com.hsj.bangida.ui.common.EditorScaffold
 import com.hsj.bangida.ui.common.MessageDialog
 import com.hsj.bangida.ui.common.appViewModel
@@ -69,9 +68,9 @@ fun AlarmScreen(editingId: String?, onDone: () -> Unit) {
 
     LaunchedEffect(viewModel.isSaved) { if (viewModel.isSaved) onDone() }
 
-    EditorScaffold(onBack = onDone, onSave = viewModel::save) {
+    EditorScaffold(onBack = onDone, onSave = viewModel::save, title = Category.ALARM.title) {
         Column(Modifier.padding(horizontal = 20.dp)) {
-            CategoryHeader(Category.ALARM, Modifier.padding(top = 12.dp, bottom = 8.dp))
+            Spacer(Modifier.height(12.dp))
             Text("알람이 울릴 시간을 선택해주세요", fontSize = 12.sp, color = Palette.LightGray)
             Text(
                 DateFormats.dayAndTime(viewModel.date),

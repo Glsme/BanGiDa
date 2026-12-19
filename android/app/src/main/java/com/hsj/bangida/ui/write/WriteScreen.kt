@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.hsj.bangida.domain.model.Category
 import com.hsj.bangida.domain.util.DateFormats
-import com.hsj.bangida.ui.common.CategoryHeader
 import com.hsj.bangida.ui.common.EditorScaffold
 import com.hsj.bangida.ui.common.LocalImage
 import com.hsj.bangida.ui.common.MessageDialog
@@ -78,8 +77,7 @@ fun WriteScreen(category: Category, editingId: String?, initialDate: Long, onDon
                 .padding(horizontal = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            CategoryHeader(viewModel.category, Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 8.dp))
-
+            Spacer(Modifier.height(12.dp))
             val imageModifier = Modifier
                 .size(180.dp)
                 .clip(RoundedCornerShape(20.dp))
@@ -114,7 +112,7 @@ fun WriteScreen(category: Category, editingId: String?, initialDate: Long, onDon
                 Spacer(Modifier.width(50.dp))
             }
             HorizontalDivider(color = Palette.UltraLightGray)
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(12.dp))
         }
     }
     val memo: @Composable (Modifier) -> Unit = { modifier ->
@@ -127,7 +125,13 @@ fun WriteScreen(category: Category, editingId: String?, initialDate: Long, onDon
         )
     }
 
-    EditorScaffold(onBack = onDone, onSave = viewModel::save, saveEnabled = !viewModel.isSaving, readableWidth = false) {
+    EditorScaffold(
+        onBack = onDone,
+        onSave = viewModel::save,
+        saveEnabled = !viewModel.isSaving,
+        title = viewModel.category.title,
+        readableWidth = false,
+    ) {
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             if (maxWidth >= WindowWidth.MEDIUM) {
                 // 펼친 화면: 왼쪽 사진·날짜 / 오른쪽 메모 (세로 힌지가 있으면 힌지를 경계로)
@@ -139,8 +143,9 @@ fun WriteScreen(category: Category, editingId: String?, initialDate: Long, onDon
                 )
             } else {
                 Column(Modifier.fillMaxSize()) {
-                    details(Modifier.weight(1f))
-                    memo(Modifier.fillMaxWidth().height(220.dp))
+                    // 사진·날짜는 내용 높이만큼, 메모는 날짜 아래부터 화면 끝까지
+                    details(Modifier.fillMaxWidth())
+                    memo(Modifier.fillMaxWidth().weight(1f))
                 }
             }
         }

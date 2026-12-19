@@ -45,6 +45,7 @@ import com.hsj.bangida.domain.model.Category
 import com.hsj.bangida.domain.model.DiaryEntry
 import com.hsj.bangida.domain.util.DateFormats
 import com.hsj.bangida.ui.theme.BanGiDaTheme
+import com.hsj.bangida.ui.theme.Jalnan
 import java.io.File
 
 /** 카테고리 색 동그라미 + 제목 (iOS MemoHeaderView). */
@@ -61,7 +62,7 @@ fun CategoryHeader(category: Category, modifier: Modifier = Modifier) {
                 .background(category.color),
         )
         Spacer(Modifier.width(8.dp))
-        Text(category.title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = BanGiDaTheme.colors.tint)
+        Text(category.title, fontSize = 20.sp, fontFamily = Jalnan, color = BanGiDaTheme.colors.tint)
     }
 }
 

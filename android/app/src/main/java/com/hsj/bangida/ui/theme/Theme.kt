@@ -9,6 +9,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import com.hsj.bangida.R
+
+/** iOS FontList.jalnan 과 같은 글꼴 (여기어때 잘난체). 제목에 쓴다. */
+val Jalnan = FontFamily(Font(R.font.jalnan))
 
 /** iOS UIColor+Extension / Assets.xcassets 색상과 같은 값. */
 object Palette {
