@@ -1,0 +1,13 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+.cxx/
+# Firebase 설정 파일은 프로젝트별로 내려받아 넣는다 (README 참고)
+app/google-services.json
+*.jks
+*.keystore
+keystore.properties

@@ -11,6 +11,8 @@
 - Realm data를 json형식으로 변환하여 원하는 데이터를 백업 및 복구할 수 있습니다.
 
 [‎앱스토어 링크](https://apps.apple.com/kr/app/BangiDaApp/id6443524869)
+
+> 📱 안드로이드 앱은 [`android/`](android/README.md) 폴더에 있습니다.
 </br><br/>
 </br><br/>
 
