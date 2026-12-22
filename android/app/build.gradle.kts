@@ -32,7 +32,7 @@ android {
         applicationId = "com.hsj.bangida"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
+        versionCode = 3
         versionName = "2.0.3"
 
         buildConfigField("boolean", "HAS_FIREBASE_CONFIG", hasGoogleServices.toString())
@@ -96,6 +96,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.window)
+    // 앱은 Fragment를 쓰지 않는다. Play 서비스가 끌고 오는 1.1.0(Play Console이 오래된 SDK로 표시)을 올리기 위한 선언.
+    implementation(libs.androidx.fragment)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
