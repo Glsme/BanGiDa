@@ -43,6 +43,17 @@ object WindowWidth {
 }
 
 /**
+ * 내비게이션 레일 등을 빼기 전, 창 전체 너비. 지정되지 않았으면 [Dp.Unspecified].
+ * 레일이 본문 너비를 80dp쯤 가져가므로, 본문 너비로 화면 구성을 정하면 폭 673dp 안팎의
+ * 폴드에서 레일만 뜨고 2분할은 안 되는 어긋남이 생긴다. 구성 전환은 이 값으로 판단한다.
+ */
+val LocalWindowWidth = compositionLocalOf { Dp.Unspecified }
+
+/** 화면 구성을 정할 때 쓸 너비. 창 전체 너비를 알면 그 값을, 모르면 [contentWidth]를 쓴다. */
+@Composable
+fun layoutWidth(contentWidth: Dp): Dp = LocalWindowWidth.current.takeIf { it != Dp.Unspecified } ?: contentWidth
+
+/**
  * 폴더블 기기의 접히는 부분(힌지) 정보.
  * @param bounds 윈도우 좌표(px) 기준 힌지 영역. 갤럭시 Z 폴드처럼 펼쳐져 있으면 폭이 0인 선이다.
  * @param isVertical 세로 힌지(책처럼 좌우로 접힘)인지

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -59,28 +61,37 @@ fun StoryRow(
     var showComments by remember { mutableStateOf(false) }
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box {
-            AsyncImage(
-                model = story.imageURL,
-                contentDescription = "${story.nickname}님의 스토리 사진",
-                placeholder = painterResource(R.drawable.basic_dog),
-                error = painterResource(R.drawable.basic_dog),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = maxImageHeight)
-                    .clip(RoundedCornerShape(12.dp)),
-            )
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                if (showsHotBadge) {
-                    Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Color.Red, modifier = Modifier.size(20.dp))
-                        Text("HOT", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Color.Red)
+        // 사진이 최대 높이에 걸려 카드보다 좁게 그려질 때도 HOT 배지와 신고 버튼이 사진 위에 놓이도록,
+        // 불러온 사진의 비율로 영역을 사진 크기에 맞추고 가운데에 둔다.
+        var aspectRatio by remember(story.imageURL) { mutableStateOf<Float?>(null) }
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            Box {
+                AsyncImage(
+                    model = story.imageURL,
+                    contentDescription = "${story.nickname}님의 스토리 사진",
+                    placeholder = painterResource(R.drawable.basic_dog),
+                    error = painterResource(R.drawable.basic_dog),
+                    contentScale = ContentScale.Fit,
+                    onSuccess = { state ->
+                        val size = state.painter.intrinsicSize
+                        if (size.isSpecified && size.width > 0f && size.height > 0f) aspectRatio = size.width / size.height
+                    },
+                    modifier = Modifier
+                        .heightIn(max = maxImageHeight)
+                        .then(aspectRatio?.let { Modifier.aspectRatio(it) } ?: Modifier.fillMaxWidth())
+                        .clip(RoundedCornerShape(12.dp)),
+                )
+                Row(Modifier.matchParentSize(), verticalAlignment = Alignment.Top) {
+                    if (showsHotBadge) {
+                        Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Filled.LocalFireDepartment, contentDescription = null, tint = Color.Red, modifier = Modifier.size(20.dp))
+                            Text("HOT", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Color.Red)
+                        }
                     }
-                }
-                Spacer(Modifier.weight(1f))
-                IconButton(onClick = { showReport = true }) {
-                    Icon(Icons.Filled.Report, contentDescription = "스토리 신고", tint = Color.Gray)
+                    Spacer(Modifier.weight(1f))
+                    IconButton(onClick = { showReport = true }) {
+                        Icon(Icons.Filled.Report, contentDescription = "스토리 신고", tint = Color.Gray)
+                    }
                 }
             }
         }

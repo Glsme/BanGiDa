@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
 import com.hsj.bangida.ui.adaptive.LocalFoldInfo
+import com.hsj.bangida.ui.adaptive.LocalWindowWidth
 import com.hsj.bangida.ui.adaptive.WindowWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -203,9 +205,13 @@ private fun MainTabs(
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background)) {
         // 펼친 폴드·태블릿에서는 왼쪽 레일, 폰·커버 화면·테이블탑 자세에서는 하단 탭.
         val useRail = maxWidth >= WindowWidth.MEDIUM && fold?.isTabletop != true
+        val windowWidth = maxWidth
         val content: @Composable (Modifier) -> Unit = { modifier ->
             Box(modifier) {
-                MainTabContent(selectedTab, navController, storyViewModel, onOpenEntry, onDataChanged)
+                // 탭 화면들이 레일을 뺀 너비가 아니라 창 전체 너비로 화면 구성을 정하게 한다.
+                CompositionLocalProvider(LocalWindowWidth provides windowWidth) {
+                    MainTabContent(selectedTab, navController, storyViewModel, onOpenEntry, onDataChanged)
+                }
             }
         }
         if (useRail) {

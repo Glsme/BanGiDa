@@ -13,6 +13,7 @@ import com.hsj.bangida.ui.adaptive.FoldAwareTwoPane
 import com.hsj.bangida.ui.adaptive.LocalFoldInfo
 import com.hsj.bangida.ui.adaptive.PaneAxis
 import com.hsj.bangida.ui.adaptive.WindowWidth
+import com.hsj.bangida.ui.adaptive.layoutWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -144,7 +145,7 @@ fun HomeScreen(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         when {
             // 펼친 폴드·태블릿: 왼쪽 캘린더 / 오른쪽 기록 목록 (세로 힌지가 있으면 힌지를 경계로)
-            maxWidth >= WindowWidth.MEDIUM && fold?.isTabletop != true -> FoldAwareTwoPane(
+            layoutWidth(maxWidth) >= WindowWidth.MEDIUM && fold?.isTabletop != true -> FoldAwareTwoPane(
                 axis = PaneAxis.SIDE_BY_SIDE,
                 defaultFraction = 0.5f,
                 first = { Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { calendar(false) } },

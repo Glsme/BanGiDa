@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.hsj.bangida.ui.adaptive.LocalFoldInfo
 import com.hsj.bangida.ui.adaptive.PaneSplit
 import com.hsj.bangida.ui.adaptive.WindowWidth
+import com.hsj.bangida.ui.adaptive.layoutWidth
 import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,7 +73,8 @@ fun StoryScreen(viewModel: StoryViewModel, onWriteStory: () -> Unit) {
                 val splitHinge = fold?.takeIf { it.isVertical && it.isSeparating }?.bounds
                 val columns = when {
                     maxWidth >= WindowWidth.EXPANDED && splitHinge == null -> 3
-                    maxWidth >= WindowWidth.MEDIUM -> 2
+                    // 2열 전환은 레일을 뺀 너비가 아니라 창 전체 너비로 정한다(레일 전환 기준과 맞춘다).
+                    layoutWidth(maxWidth) >= WindowWidth.MEDIUM -> 2
                     else -> 1
                 }
                 val maxImageHeight = if (columns > 1) maxHeight * 0.6f else maxHeight
